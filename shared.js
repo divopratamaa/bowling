@@ -8,7 +8,8 @@ const HOURS=[
 const PAGES={
   home:'Home',bowling:'Bowling',restaurant:'Restaurant',celebrations:'Celebrations',
   kids:'Kids\' Birthdays',parties:'Private Celebrations',corporate:'Corporate & Events',
-  prices:'Prices',league:'House League',about:'About',faq:'Help / FAQ',contact:'Contact'
+  prices:'Prices',league:'House League',about:'About',faq:'Help / FAQ',contact:'Contact',
+  search:'Search'
 };
 const PARENT={kids:'celebrations',parties:'celebrations',corporate:'celebrations'};
 const SEARCH_INDEX=[
