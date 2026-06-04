@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help & FAQ — Märker Bowling Pirschheide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<div class="announce" id="announce">
+  <div class="wrap">
+    <span class="tag">NEW</span>
+    <span>Our homemade Soljanka (1 L) is now available <b>To-Go</b> in a jar — more stews coming soon.</span>
+    <span class="x" onclick="document.getElementById('announce').style.display='none'" title="Dismiss">✕</span>
+  </div>
+</div>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="index.html">
+      <span class="pin">
+        <svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 1C9 1 7 6 7 12c0 4-3 5-3 10 0 5 4 7 9 7s9-2 9-7c0-5-3-6-3-10 0-6-2-11-6-11Z" fill="#fff" stroke="#1c1814" stroke-width="2"/><rect x="9" y="9" width="8" height="3.4" rx="1.7" fill="#e1483a"/></svg>
+      </span>
+      <span class="name"><b>Märker Bowling</b><small>Pirschheide</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="index.html" data-p="home">Home</a>
+      <a href="bowling.html" data-p="bowling">Bowling</a>
+      <a href="restaurant.html" data-p="restaurant">Restaurant</a>
+      <div class="has-sub">
+        <a href="celebrations.html" data-p="celebrations">Celebrations ▾</a>
+        <div class="sub">
+          <a href="celebrations.html">Overview</a>
+          <a href="kids.html">Kids' Birthdays<small>Parties for little bowlers</small></a>
+          <a href="parties.html">Private Celebrations<small>Birthdays & get-togethers</small></a>
+          <a href="corporate.html">Corporate & Events<small>Team outings, season finales</small></a>
+        </div>
+      </div>
+      <a href="prices.html" data-p="prices">Prices</a>
+      <a href="league.html" data-p="league">House League</a>
+      <a href="about.html" data-p="about">About</a>
+      <a href="faq.html" data-p="faq">FAQ</a>
+      <a href="contact.html" data-p="contact">Contact</a>
+    </nav>
+    <div class="head-actions">
+      <div class="icon-btn" onclick="openSearch()" title="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1c1814" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+      </div>
+      <a class="btn ball sm" href="bowling.html"><span>🎳</span><span class="book-cta-text">Book a Lane</span></a>
+      <div class="icon-btn burger" onclick="document.getElementById('nav').classList.toggle('open')">
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke="#1c1814" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="crumbs" id="crumbs"><div class="wrap"></div></div>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="section-head"><span class="eyebrow">Help & FAQ</span><h2>Answers to common questions</h2><p class="lead">Everything about booking, payment, capacity and cancellations — gathered in one place so you don't have to call to find out.</p></div>
+      <div class="faq">
+        <div class="q"><button onclick="toggleQ(this)">How do I reserve a lane?<span class="chev">▾</span></button><div class="ans"><p>Use the online booking tool on the <a href="bowling.html" style="color:var(--ball)">Bowling page</a> — pick a date, time and number of lanes for an instant confirmation. You can also call us during opening hours.</p></div></div>
+        <div class="q"><button onclick="toggleQ(this)">How many players fit on one lane?<span class="chev">▾</span></button><div class="ans"><p>Up to 8 players can bowl on a single lane. For larger groups, simply reserve more lanes.</p></div></div>
+        <div class="q"><button onclick="toggleQ(this)">What payment methods do you accept?<span class="chev">▾</span></button><div class="ans"><p>Cash, EC card (from €20) and credit/debit card (from €30). The same information appears in our footer site-wide.</p></div></div>
+        <div class="q"><button onclick="toggleQ(this)">Can I cancel or change a reservation?<span class="chev">▾</span></button><div class="ans"><p>Yes — reservations can be changed or cancelled free of charge up to 24 hours before your slot. Just reply to your confirmation or give us a call.</p></div></div>
+        <div class="q"><button onclick="toggleQ(this)">Do you cater for kids' birthdays?<span class="chev">▾</span></button><div class="ans"><p>Absolutely. See our <a href="kids.html" style="color:var(--ball)">Kids' Birthday package</a> — a reserved lane, meals and a decorated table, all arranged for you.</p></div></div>
+        <div class="q"><button onclick="toggleQ(this)">What are your opening hours?<span class="chev">▾</span></button><div class="ans"><p>Closed Monday & Tuesday · Wed–Sat 14:00–22:00 · Sunday 11:00–20:00.</p></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <b>Märker Bowling · Pirschheide</b>
+        <p style="margin:12px 0;font-size:14px;max-width:280px">A family-run bowling centre and home-style German restaurant in Potsdam since 2017.</p>
+        <div class="pay-badge"><span>Cash</span><span>EC from €20</span><span>Card from €30</span></div>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="bowling.html">Bowling</a><a href="restaurant.html">Restaurant</a><a href="celebrations.html">Celebrations</a><a href="prices.html">Prices</a><a href="league.html">House League</a>
+      </div>
+      <div>
+        <h4>Visit</h4>
+        <a href="tel:+493319510693">📞 +49 331 9510693</a>
+        <a href="mailto:mbowling@web.de">✉️ mbowling@web.de</a>
+        <a>📍 Zum Bahnhof Pirschheide 1A,<br>14471 Potsdam, Germany</a>
+      </div>
+      <div>
+        <h4>Hours</h4>
+        <a>Mon–Tue: Closed</a><a>Wed–Sat: 14:00–22:00</a><a>Sun: 11:00–20:00</a>
+        <h4 style="margin-top:16px">Legal</h4>
+        <a href="faq.html">Help / FAQ</a><a href="#" onclick="return false">Imprint</a><a href="#" onclick="return false">Privacy</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Märker Bowling Pirschheide. Redesign prototype.</span>
+      <span>Made to fix 13 usability findings · Nielsen heuristics</span>
+    </div>
+  </div>
+</footer>
+
+<div class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<div class="search-ov" id="search-ov" onclick="if(event.target===this)closeSearch()">
+  <div class="search-box">
+    <input id="search-input" placeholder="Search prices, menu, booking, hours…" oninput="runSearch(this.value)">
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>initPage('faq');</script>
+</body>
+</html>
