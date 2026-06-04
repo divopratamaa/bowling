@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Märker Bowling · Pirschheide — Bowling, Restaurant & Celebrations in Potsdam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf6ee;
+  --paper-2:#f3ebdd;
+  --ink:#1c1814;
+  --ink-soft:#5c5347;
+  --wood:#e0892f;      /* lane amber */
+  --wood-d:#c06f1d;
+  --ball:#e1483a;      /* bowling ball red */
+  --pin:#147e6a;       /* strike teal */
+  --pin-l:#27b89c;
+  --navy:#15212e;
+  --line:#e3d8c6;
+  --ok:#147e6a;
+  --err:#c0392b;
+  --r:16px;
+  --shadow:0 14px 40px -18px rgba(28,24,20,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Hanken Grotesk',sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.dsp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.02}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:'Bricolage Grotesque';font-weight:700;font-size:15px;border:2px solid var(--ink);border-radius:40px;padding:12px 24px;cursor:pointer;text-decoration:none;background:var(--wood);color:var(--ink);transition:transform .15s,box-shadow .15s;box-shadow:3px 3px 0 var(--ink)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ball{background:var(--ball);color:#fff}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.ghost:hover{background:#fff;transform:none;box-shadow:none}
+.btn.sm{padding:8px 16px;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
+.eyebrow{font-family:'Bricolage Grotesque';font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:var(--ball)}
+
+/* ====== HEADER ====== */
+header.site{position:sticky;top:0;z-index:100;background:rgba(251,246,238,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;height:70px;gap:14px;max-width:1320px}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;flex-shrink:0;white-space:nowrap}
+.brand .pin{width:30px;height:30px;display:grid;place-items:center;flex-shrink:0}
+.brand .name{display:flex;align-items:baseline;gap:8px;line-height:1}
+.brand b{font-family:'Bricolage Grotesque';font-weight:800;font-size:20px;letter-spacing:-.03em;line-height:1}
+.brand small{font-size:11px;color:var(--ink-soft);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-family:'Hanken Grotesk'}
+.brand small::before{content:"·";margin-right:8px;color:var(--line)}
+.nav{display:flex;flex-wrap:nowrap;align-items:center;gap:2px}
+.nav a{position:relative;white-space:nowrap;font-weight:600;font-size:14.5px;padding:9px 11px;border-radius:10px;text-decoration:none;cursor:pointer;color:var(--ink);transition:background .15s}
+.nav a:hover{background:var(--paper-2)}
+.nav a.active{color:var(--ball)}
+.nav a.active::after{content:"";position:absolute;left:11px;right:11px;bottom:3px;height:3px;background:var(--ball);border-radius:3px}
+.has-sub{position:relative}
+.sub{position:absolute;top:calc(100% + 8px);left:0;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px;min-width:230px;opacity:0;visibility:hidden;transform:translateY(6px);transition:.16s}
+.has-sub:hover .sub{opacity:1;visibility:visible;transform:none}
+.sub a{display:block;padding:10px 12px;border-radius:9px;font-size:14px}
+.sub a small{display:block;color:var(--ink-soft);font-weight:400;font-size:12px}
+.head-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.icon-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;transition:.15s}
+.icon-btn:hover{border-color:var(--ink)}
+.burger{display:none}
+@media(max-width:1180px){
+  .nav{position:fixed;inset:70px 0 auto 0;flex-direction:column;align-items:stretch;background:var(--paper);border-bottom:1px solid var(--line);padding:10px clamp(18px,4vw,40px);gap:2px;display:none;max-height:calc(100vh - 70px);overflow:auto}
+  .nav.open{display:flex}
+  .nav a.active::after{display:none}
+  .sub{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;border:none;background:var(--paper-2);margin:4px 0}
+  .burger{display:grid}
+  .book-cta-text{display:none}
+}
+
+/* breadcrumb */
+.crumbs{background:var(--paper-2);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-soft)}
+.crumbs .wrap{display:flex;align-items:center;gap:8px;padding-top:11px;padding-bottom:11px}
+.crumbs a{cursor:pointer;text-decoration:none;font-weight:600}
+.crumbs a:hover{color:var(--ball)}
+.crumbs .sep{opacity:.5}
+.crumbs b{color:var(--ink)}
+
+/* ====== PAGES ====== */
+.page{display:none;animation:fade .4s ease}
+.page.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+section{padding:clamp(48px,7vw,86px) 0}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--ink-soft);max-width:560px}
+h1.big{font-size:clamp(40px,7vw,80px)}
+.section-head{max-width:620px;margin-bottom:42px}
+.section-head h2{font-size:clamp(30px,4.5vw,50px);margin:10px 0}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;background:
+  radial-gradient(120% 90% at 85% 0%,#fde9cf 0%,transparent 55%),
+  radial-gradient(100% 80% at 0% 100%,#e7f4ef 0%,transparent 60%),var(--paper)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:60px;padding-bottom:60px}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}}
+.hero h1 .accent{color:var(--ball)}
+.hero h1 .accent2{color:var(--pin)}
+.hero .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.trust{display:flex;gap:24px;margin-top:32px;flex-wrap:wrap}
+.trust div{font-size:14px;color:var(--ink-soft)}
+.trust b{display:block;font-family:'Bricolage Grotesque';font-size:24px;color:var(--ink)}
+.lane-art{position:relative;height:380px;border-radius:24px;border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);overflow:hidden;background:linear-gradient(180deg,#f7c98a,#e0892f)}
+.lane-art .strip{position:absolute;top:0;bottom:0;width:18%;left:41%;background:linear-gradient(180deg,#fff5e6,#f0d3a0);border-left:3px solid #c06f1d;border-right:3px solid #c06f1d}
+.lane-art .gutter{position:absolute;top:0;bottom:0;width:8%;background:#3a2a16}
+.lane-art .gutter.l{left:33%}.lane-art .gutter.r{right:33%}
+.pins{position:absolute;top:26px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:120px}
+.pin-i{width:18px;height:46px;background:#fff;border:2px solid var(--ink);border-radius:9px 9px 6px 6px;position:relative;justify-self:center}
+.pin-i::after{content:"";position:absolute;top:9px;left:2px;right:2px;height:6px;background:var(--ball);border-radius:3px}
+.pins .row2{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:92px;margin:0 auto}
+.pins .row3{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;width:64px;margin:0 auto}
+.pins .row4{grid-column:1/-1;width:18px;margin:0 auto}
+.ball-roll{position:absolute;bottom:30px;left:46%;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a5c,var(--ball));border:2px solid var(--ink);box-shadow:inset -4px -4px 0 rgba(0,0,0,.15);animation:roll 3.5s ease-in-out infinite}
+@keyframes roll{0%{bottom:30px;transform:scale(1)}60%{bottom:230px;transform:scale(.7)}100%{bottom:30px;transform:scale(1)}}
+.ball-roll::before,.ball-roll::after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.4)}
+.ball-roll::before{top:16px;left:18px}.ball-roll::after{top:16px;left:30px}
+
+/* announcement (fix #8: condensed dismissible card) */
+.announce{background:var(--navy);color:#fff}
+.announce .wrap{display:flex;align-items:center;gap:14px;padding:12px clamp(18px,4vw,40px);font-size:14px}
+.announce .tag{background:var(--wood);color:var(--ink);font-family:'Bricolage Grotesque';font-weight:700;font-size:12px;padding:3px 10px;border-radius:20px}
+.announce .x{margin-left:auto;cursor:pointer;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25)}
+.announce .x:hover{background:rgba(255,255,255,.12)}
+
+/* cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:820px){.grid3{grid-template-columns:1fr}}
+.card{background:#fff;border:2px solid var(--ink);border-radius:var(--r);box-shadow:5px 5px 0 var(--ink);overflow:hidden;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}
+.card .top{height:120px;display:grid;place-items:center;font-size:46px}
+.card .body{padding:22px}
+.card h3{font-size:22px;margin-bottom:8px}
+.card p{color:var(--ink-soft);font-size:15px;margin-bottom:14px}
+.c-wood .top{background:#fbe3c4}.c-ball .top{background:#fbd9d4}.c-pin .top{background:#d7f0e8}
+
+/* info strip / consistent blocks (fix #4) */
+.info-strip{background:var(--navy);color:#fff;border-radius:20px;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
+@media(max-width:820px){.info-strip{grid-template-columns:1fr 1fr}}
+.info-strip>div{padding:24px;border-right:1px solid rgba(255,255,255,.12)}
+.info-strip .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#c9d3da;margin-bottom:6px}
+.info-strip .val{font-family:'Bricolage Grotesque';font-weight:700;font-size:18px}
+.info-strip a{color:var(--wood);text-decoration:none}
+
+/* hours table reusable component */
+.hours{width:100%;border-collapse:collapse}
+.hours td{padding:12px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.hours td:last-child{text-align:right;font-weight:600}
+.hours tr.closed td:last-child{color:var(--err)}
+.hours tr.today{background:#fbe3c4}
+.hours tr.today td{font-weight:700}
+
+/* split layout */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.panel{background:#fff;border:2px solid var(--ink);border-radius:var(--r);box-shadow:5px 5px 0 var(--ink);padding:clamp(22px,3vw,34px)}
+
+/* ===== BOOKING WIDGET (fix #7) ===== */
+.booking{display:grid;grid-template-columns:1.4fr 1fr;gap:0;border:2px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+@media(max-width:820px){.booking{grid-template-columns:1fr}}
+.booking .form{padding:clamp(22px,3vw,34px)}
+.booking .summary{background:var(--navy);color:#fff;padding:clamp(22px,3vw,34px)}
+.field{margin-bottom:18px}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.field .req{color:var(--ball)}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:11px;font-family:inherit;font-size:15px;background:var(--paper);transition:.15s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink);background:#fff}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--err);background:#fdeceb}
+.field .hint{font-size:12px;color:var(--ink-soft);margin-top:5px}
+.field .msg{font-size:12.5px;color:var(--err);margin-top:5px;display:none;font-weight:600}
+.field.invalid .msg{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:38px;height:38px;border:2px solid var(--ink);background:var(--paper);border-radius:10px;font-size:20px;cursor:pointer;font-family:'Bricolage Grotesque'}
+.stepper button:hover{background:var(--wood)}
+.stepper input{width:60px;text-align:center}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{padding:10px;border:2px solid var(--line);border-radius:10px;text-align:center;cursor:pointer;font-weight:600;font-size:14px;background:var(--paper)}
+.slot:hover{border-color:var(--ink)}
+.slot.sel{background:var(--wood);border-color:var(--ink)}
+.slot.off{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.sum-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:15px}
+.sum-line.total{border:none;font-family:'Bricolage Grotesque';font-size:24px;font-weight:800;padding-top:16px}
+.sum-line .v{font-weight:700}
+.alt-call{margin-top:18px;font-size:13px;color:#c9d3da}
+.alt-call a{color:var(--wood);font-weight:700;text-decoration:none}
+.confirm{background:#d7f0e8;border:2px solid var(--ink);border-radius:14px;padding:20px;margin-top:18px;display:none}
+.confirm.show{display:block;animation:fade .3s}
+.confirm b{font-family:'Bricolage Grotesque'}
+
+/* menu (fix #2: inline HTML menu) */
+.menu-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.menu-tabs button{font-family:'Bricolage Grotesque';font-weight:700;font-size:14px;padding:9px 18px;border:2px solid var(--ink);border-radius:30px;background:#fff;cursor:pointer}
+.menu-tabs button.on{background:var(--pin);color:#fff}
+.menu-cat{display:none}
+.menu-cat.on{display:block}
+.dish{display:flex;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px dashed var(--line)}
+.dish h4{font-size:17px}
+.dish .desc{color:var(--ink-soft);font-size:14px;margin-top:3px}
+.dish .price{font-family:'Bricolage Grotesque';font-weight:700;white-space:nowrap}
+.diet{font-size:11px;font-weight:700;color:var(--pin);border:1px solid var(--pin);border-radius:20px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+
+/* price comparison (fix #6) */
+.ptable{width:100%;border-collapse:collapse;background:#fff;border:2px solid var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:5px 5px 0 var(--ink)}
+.ptable th,.ptable td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+.ptable th{background:var(--navy);color:#fff;font-family:'Bricolage Grotesque';font-size:14px}
+.ptable td:last-child{font-family:'Bricolage Grotesque';font-weight:700;text-align:right}
+.ptable tr:last-child td{border-bottom:none}
+.ptable tr:hover td{background:var(--paper-2)}
+
+/* FAQ accordion (fix #10) */
+.faq{max-width:760px}
+.q{border:2px solid var(--ink);border-radius:14px;margin-bottom:12px;overflow:hidden;background:#fff}
+.q button{width:100%;text-align:left;padding:18px 20px;font-family:'Bricolage Grotesque';font-weight:700;font-size:17px;background:none;border:none;cursor:pointer;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.q .ans{max-height:0;overflow:hidden;transition:max-height .3s;color:var(--ink-soft)}
+.q.open .ans{max-height:260px}
+.q .ans p{padding:0 20px 18px}
+.q .chev{transition:transform .3s;flex-shrink:0}
+.q.open .chev{transform:rotate(180deg)}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.gal{grid-template-columns:1fr 1fr}}
+.gal div{aspect-ratio:4/3;border-radius:14px;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-family:'Bricolage Grotesque';color:rgba(28,24,20,.5);box-shadow:4px 4px 0 var(--ink)}
+
+/* team */
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:760px){.team-grid{grid-template-columns:1fr}}
+.member{text-align:center}
+.member .ava{width:96px;height:96px;border-radius:50%;margin:0 auto 14px;border:2px solid var(--ink);display:grid;place-items:center;font-family:'Bricolage Grotesque';font-size:30px;font-weight:800;background:var(--wood)}
+
+/* contact alt + map */
+.map{height:280px;border-radius:var(--r);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:
+  linear-gradient(135deg,#dfeee8,#cfe4f0);position:relative;overflow:hidden;display:grid;place-items:center}
+.map .pinmark{font-size:40px}
+.map .lbl{position:absolute;bottom:14px;left:14px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:7px 12px;font-weight:600;font-size:13px}
+
+/* footer (consistent, fix #4,12,13) */
+footer.site{background:var(--navy);color:#e9e3d8;margin-top:30px}
+footer.site .wrap{padding-top:54px;padding-bottom:30px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+@media(max-width:820px){.foot-grid{grid-template-columns:1fr 1fr}}
+footer h4{font-size:15px;color:#fff;margin-bottom:14px;text-transform:uppercase;letter-spacing:.08em}
+footer a{display:block;color:#c9c1b3;text-decoration:none;margin-bottom:9px;font-size:14px;cursor:pointer}
+footer a:hover{color:var(--wood)}
+.foot-brand b{font-family:'Bricolage Grotesque';font-size:22px;color:#fff}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:36px;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px;color:#9b9385}
+.pay-badge{display:inline-flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pay-badge span{background:rgba(255,255,255,.1);border-radius:7px;padding:4px 9px;font-size:12px}
+
+/* back to top (fix #3) */
+.totop{position:fixed;right:22px;bottom:22px;width:50px;height:50px;border-radius:50%;background:var(--ball);color:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transition:.2s;z-index:80;font-size:20px}
+.totop.show{opacity:1;visibility:visible}
+
+/* search overlay (fix #6) */
+.search-ov{position:fixed;inset:0;background:rgba(20,17,14,.6);backdrop-filter:blur(4px);z-index:200;display:none;align-items:flex-start;justify-content:center;padding-top:14vh}
+.search-ov.open{display:flex}
+.search-box{background:var(--paper);width:min(560px,92vw);border:2px solid var(--ink);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.search-box input{width:100%;padding:20px;font-size:18px;border:none;background:none;outline:none;font-family:'Bricolage Grotesque';font-weight:700}
+.search-results{max-height:50vh;overflow:auto;border-top:1px solid var(--line)}
+.search-results a{display:block;padding:14px 20px;text-decoration:none;border-bottom:1px solid var(--line);cursor:pointer}
+.search-results a:hover{background:#fff}
+.search-results small{color:var(--ink-soft)}
+.search-results .none{padding:20px;color:var(--ink-soft)}
+
+.note{background:#fff7e9;border:2px dashed var(--wood-d);border-radius:14px;padding:16px 18px;font-size:14px;color:var(--ink-soft)}
+.badge{display:inline-block;background:var(--pin);color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:3px 10px;font-family:'Bricolage Grotesque';letter-spacing:.04em}
+</style>
+</head>
+<body>
+
+<!-- ANNOUNCEMENT (condensed + dismissible) -->
+<div class="announce" id="announce">
+  <div class="wrap">
+    <span class="tag">NEW</span>
+    <span>Our homemade Soljanka (1 L) is now available <b>To-Go</b> in a jar — more stews coming soon.</span>
+    <span class="x" onclick="document.getElementById('announce').style.display='none'" title="Dismiss">✕</span>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" onclick="go('home')">
+      <span class="pin">
+        <svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 1C9 1 7 6 7 12c0 4-3 5-3 10 0 5 4 7 9 7s9-2 9-7c0-5-3-6-3-10 0-6-2-11-6-11Z" fill="#fff" stroke="#1c1814" stroke-width="2"/><rect x="9" y="9" width="8" height="3.4" rx="1.7" fill="#e1483a"/></svg>
+      </span>
+      <span class="name"><b>Märker Bowling</b><small>Pirschheide</small></span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a onclick="go('home')" data-p="home">Home</a>
+      <a onclick="go('bowling')" data-p="bowling">Bowling</a>
+      <a onclick="go('restaurant')" data-p="restaurant">Restaurant</a>
+      <div class="has-sub">
+        <a data-p="celebrations" onclick="go('celebrations')">Celebrations ▾</a>
+        <div class="sub">
+          <a onclick="go('celebrations')">Overview</a>
+          <a onclick="go('kids')">Kids' Birthdays<small>Parties for little bowlers</small></a>
+          <a onclick="go('parties')">Private Celebrations<small>Birthdays & get-togethers</small></a>
+          <a onclick="go('corporate')">Corporate & Events<small>Team outings, season finales</small></a>
+        </div>
+      </div>
+      <a onclick="go('prices')" data-p="prices">Prices</a>
+      <a onclick="go('league')" data-p="league">House League</a>
+      <a onclick="go('about')" data-p="about">About</a>
+      <a onclick="go('faq')" data-p="faq">FAQ</a>
+      <a onclick="go('contact')" data-p="contact">Contact</a>
+    </nav>
+
+    <div class="head-actions">
+      <div class="icon-btn" onclick="openSearch()" title="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1c1814" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+      </div>
+      <a class="btn ball sm" onclick="go('bowling')"><span>🎳</span><span class="book-cta-text">Book a Lane</span></a>
+      <div class="icon-btn burger" onclick="document.getElementById('nav').classList.toggle('open')">
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke="#1c1814" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- BREADCRUMB (fix #1) -->
+<div class="crumbs" id="crumbs">
+  <div class="wrap"><a onclick="go('home')">Home</a><span class="sep">/</span><b id="crumb-here">Home</b></div>
+</div>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<div class="page show" id="page-home">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">6 lanes · restaurant · biergarten · Potsdam</span>
+        <h1 class="big" style="margin:14px 0 18px">Bowl. Eat.<br><span class="accent">Celebrate</span> — all<br>under <span class="accent2">one roof.</span></h1>
+        <p class="lead">A family-run bowling centre and home-style German restaurant by Bahnhof Pirschheide. Reserve a lane in seconds, plan a party, or just stop by for dinner.</p>
+        <div class="cta-row">
+          <a class="btn ball" onclick="go('bowling')">🎳 Reserve a Lane</a>
+          <a class="btn ghost" onclick="go('restaurant')">View the Menu</a>
+        </div>
+        <div class="trust">
+          <div><b>6</b> bowling lanes</div>
+          <div><b>60+</b> restaurant seats</div>
+          <div><b>2017</b> family-run</div>
+        </div>
+      </div>
+      <div class="lane-art">
+        <div class="gutter l"></div><div class="gutter r"></div>
+        <div class="strip"></div>
+        <div class="pins">
+          <div class="pin-i"></div><div class="pin-i"></div><div class="pin-i"></div><div class="pin-i"></div>
+          <div class="row2"><div class="pin-i"></div><div class="pin-i"></div><div class="pin-i"></div></div>
+          <div class="row3"><div class="pin-i"></div><div class="pin-i"></div></div>
+          <div class="row4"><div class="pin-i"></div></div>
+        </div>
+        <div class="ball-roll"></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="info-strip">
+        <div><div class="lbl">Open today</div><div class="val" id="home-today">—</div></div>
+        <div><div class="lbl">Call us</div><div class="val"><a href="tel:+493319510693">+49 331 9510693</a></div></div>
+        <div><div class="lbl">Payment</div><div class="val">Cash · EC · Card</div></div>
+        <div style="border:none"><div class="lbl">Find us</div><div class="val">Potsdam · Pirschheide</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:10px">
+    <div class="wrap">
+      <div class="section-head"><span class="eyebrow">What we offer</span><h2>Everything for a great day out</h2></div>
+      <div class="grid3">
+        <div class="card c-wood"><div class="top">🎳</div><div class="body"><h3>Bowling</h3><p>Six lanes for beginners and pros alike — up to 8 players per lane. Book online in under a minute.</p><a class="btn sm" onclick="go('bowling')">Reserve now</a></div></div>
+        <div class="card c-ball"><div class="top">🍽️</div><div class="body"><h3>Restaurant</h3><p>Hearty home-style German cooking with a Mediterranean touch. Vegetarian & vegan options welcome.</p><a class="btn sm" onclick="go('restaurant')">See the menu</a></div></div>
+        <div class="card c-pin"><div class="top">🎉</div><div class="body"><h3>Celebrations</h3><p>Kids' birthdays, private parties, and company events — all planned in one place with clear packages.</p><a class="btn sm" onclick="go('celebrations')">Plan an event</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap split">
+      <div class="panel">
+        <h2 style="font-size:28px;margin-bottom:6px">Opening hours</h2>
+        <p style="color:var(--ink-soft);margin-bottom:14px">One schedule, used everywhere on the site.</p>
+        <table class="hours" id="hours-home"></table>
+      </div>
+      <div>
+        <span class="eyebrow">Since 2017</span>
+        <h2 style="font-size:34px;margin:10px 0 14px">A second-generation family business</h2>
+        <p style="color:var(--ink-soft);margin-bottom:18px">Run by manager and chef Martin Pippirs, Märker Bowling blends tradition with a modern touch — classic dishes from grandma's kitchen, refreshed with seasonal, regional ingredients and a little Mediterranean flair.</p>
+        <a class="btn" onclick="go('about')">Read our story</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ BOWLING + BOOKING ============ -->
+<div class="page" id="page-bowling">
+  <section>
+    <div class="wrap">
+      <div class="section-head"><span class="eyebrow">Bowling</span><h2>Reserve a lane in seconds</h2><p class="lead">No more phone tag. Pick a date, time and the number of lanes — get an instant estimate and confirmation. Prefer to call? That option stays open too.</p></div>
+
+      <div class="booking">
+        <div class="form">
+          <div class="row2">
+            <div class="field"><label>Date <span class="req">*</span></label><input type="date" id="b-date"></div>
+            <div class="field"><label>Players</label>
+              <div class="stepper"><button onclick="stepPlayers(-1)">−</button><input id="b-players" value="4" readonly><button onclick="stepPlayers(1)">+</button></div>
+              <div class="hint">Up to 8 players per lane</div>
+            </div>
+          </div>
+          <div class="field"><label>Time slot <span class="req">*</span></label>
+            <div class="slots" id="b-slots"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Lanes</label>
+              <div class="stepper"><button onclick="stepLanes(-1)">−</button><input id="b-lanes" value="1" readonly><button onclick="stepLanes(1)">+</button></div>
+            </div>
+            <div class="field"><label>Duration</label>
+              <select id="b-dur" onchange="recalc()"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select>
+            </div>
+          </div>
+          <div class="field"><label>Your name <span class="req">*</span></label><input id="b-name" placeholder="e.g. Anna Schmidt"></div>
+          <button class="btn ball" style="width:100%;justify-content:center" onclick="submitBooking()">Confirm reservation</button>
+          <div class="confirm" id="b-confirm"></div>
+        </div>
+        <div class="summary">
+          <span class="eyebrow" style="color:var(--wood)">Your reservation</span>
+          <h3 style="color:#fff;font-size:24px;margin:8px 0 16px">Live estimate</h3>
+          <div class="sum-line"><span>Date</span><span class="v" id="s-date">—</span></div>
+          <div class="sum-line"><span>Time</span><span class="v" id="s-time">—</span></div>
+          <div class="sum-line"><span>Lanes × hours</span><span class="v" id="s-lh">1 × 1</span></div>
+          <div class="sum-line"><span>Players</span><span class="v" id="s-players">4</span></div>
+          <div class="sum-line total"><span>Est. total</span><span id="s-total">€19.00</span></div>
+          <div class="alt-call">Rather book by phone? Call <a href="tel:+493319510693">+49 331 9510693</a> during opening hours.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap split">
+      <div class="panel">
+        <h2 style="font-size:26px;margin-bottom:10px">Good to know</h2>
+        <ul style="list-style:none;display:grid;gap:12px;font-size:15px;color:var(--ink-soft)">
+          <li>🎳 6 modern lanes — up to <b style="color:var(--ink)">8 players</b> per lane</li>
+          <li>👟 Rental shoes available at the counter</li>
+          <li>🍔 Snacks & drinks served right at your lane</li>
+          <li>♿ Step-free access to all lanes</li>
+          <li>🅿️ Free parking directly at the venue</li>
+        </ul>
+      </div>
+      <div>
+        <span class="eyebrow">Pricing</span>
+        <h2 style="font-size:32px;margin:10px 0 12px">Simple per-lane pricing</h2>
+        <p style="color:var(--ink-soft);margin-bottom:16px">Lane hire is charged per lane, per hour — split it across up to 8 players. See every package compared on one page.</p>
+        <a class="btn" onclick="go('prices')">Compare all prices →</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ RESTAURANT (inline menu) ============ -->
+<div class="page" id="page-restaurant">
+  <section>
+    <div class="wrap">
+      <div class="section-head" style="max-width:680px"><span class="eyebrow">Restaurant & Biergarten</span><h2>Home-style cooking, freshly made</h2><p class="lead">Seating for 60 guests, a separate room for 28, plus a sun-shaded biergarten. Below is our full menu — no download required. Want a copy to keep?</p></div>
+      <a class="btn ghost" href="#" onclick="alert('Demo: the PDF menu would download here as an optional extra.');return false;" style="margin-bottom:30px">⬇ Download menu as PDF (optional)</a>
+
+      <div class="menu-tabs" id="menu-tabs">
+        <button class="on" onclick="menuTab(0,this)">Starters & Soups</button>
+        <button onclick="menuTab(1,this)">Mains</button>
+        <button onclick="menuTab(2,this)">Burgers</button>
+        <button onclick="menuTab(3,this)">Vegetarian & Vegan</button>
+        <button onclick="menuTab(4,this)">Desserts</button>
+        <button onclick="menuTab(5,this)">Drinks</button>
+      </div>
+
+      <div class="panel">
+        <div class="menu-cat on">
+          <div class="dish"><div><h4>Soljanka</h4><div class="desc">Hearty Eastern-German sour stew — also available To-Go in a jar (1 L).</div></div><div class="price">€6.90</div></div>
+          <div class="dish"><div><h4>Potato soup with sausage</h4><div class="desc">Creamy, with fresh herbs and a crusty roll.</div></div><div class="price">€5.90</div></div>
+          <div class="dish"><div><h4>Mixed leaf salad <span class="diet">VEG</span></h4><div class="desc">Seasonal greens, house dressing, roasted seeds.</div></div><div class="price">€6.50</div></div>
+        </div>
+        <div class="menu-cat">
+          <div class="dish"><div><h4>Wiener Schnitzel</h4><div class="desc">Breaded pork cutlet, fries and lingonberries.</div></div><div class="price">€15.90</div></div>
+          <div class="dish"><div><h4>Roast pork with dumplings</h4><div class="desc">Sunday classic with red cabbage and dark gravy.</div></div><div class="price">€14.50</div></div>
+          <div class="dish"><div><h4>Pan-fried fillet of pike-perch</h4><div class="desc">Regional fish, herb butter, seasonal vegetables.</div></div><div class="price">€18.90</div></div>
+        </div>
+        <div class="menu-cat">
+          <div class="dish"><div><h4>Märker Classic Burger</h4><div class="desc">Beef patty, cheddar, bacon, house sauce, fries.</div></div><div class="price">€13.90</div></div>
+          <div class="dish"><div><h4>Crispy Chicken Burger</h4><div class="desc">Buttermilk chicken, slaw, pickles, fries.</div></div><div class="price">€13.50</div></div>
+        </div>
+        <div class="menu-cat">
+          <div class="dish"><div><h4>Vegetable curry <span class="diet">VEGAN</span></h4><div class="desc">Seasonal vegetables, coconut, basmati rice.</div></div><div class="price">€12.90</div></div>
+          <div class="dish"><div><h4>Spätzle with cheese <span class="diet">VEG</span></h4><div class="desc">Swabian egg noodles, mountain cheese, crispy onions.</div></div><div class="price">€11.90</div></div>
+        </div>
+        <div class="menu-cat">
+          <div class="dish"><div><h4>Warm apple strudel</h4><div class="desc">With vanilla sauce and a scoop of ice cream.</div></div><div class="price">€6.50</div></div>
+          <div class="dish"><div><h4>Chocolate mousse <span class="diet">VEG</span></h4><div class="desc">Dark chocolate, whipped cream, berries.</div></div><div class="price">€5.90</div></div>
+        </div>
+        <div class="menu-cat">
+          <div class="dish"><div><h4>Regional draught beer (0.3 L)</h4><div class="desc">Ask about our rotating league beer of the month.</div></div><div class="price">€3.20</div></div>
+          <div class="dish"><div><h4>Soft drinks (0.3 L)</h4><div class="desc">Cola, lemonade, sparkling water and more.</div></div><div class="price">€2.80</div></div>
+          <div class="dish"><div><h4>Coffee specialities</h4><div class="desc">Espresso, cappuccino, latte.</div></div><div class="price">€2.50</div></div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:20px">Menus change seasonally. Prices are indicative and may vary — please ask our team for daily specials.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ============ CELEBRATIONS HUB ============ -->
+<div class="page" id="page-celebrations">
+  <section>
+    <div class="wrap">
+      <div class="section-head"><span class="eyebrow">Celebrations</span><h2>One place for every kind of party</h2><p class="lead">We grouped all our event offers under clear categories so you always know where to click. Pick the one that fits your occasion.</p></div>
+      <div class="grid3">
+        <div class="card c-pin"><div class="top">🎈</div><div class="body"><h3>Kids' Birthdays</h3><p>Bowling fun for little ones with food and a reserved table — stress-free for parents.</p><a class="btn sm" onclick="go('kids')">View package</a></div></div>
+        <div class="card c-wood"><div class="top">🎂</div><div class="body"><h3>Private Celebrations</h3><p>Adult birthdays, reunions and get-togethers with bowling, food and drinks.</p><a class="btn sm" onclick="go('parties')">View package</a></div></div>
+        <div class="card c-ball"><div class="top">🏢</div><div class="body"><h3>Corporate & Events</h3><p>Team outings, company parties and season finales for groups of any size.</p><a class="btn sm" onclick="go('corporate')">View package</a></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- KIDS -->
+<div class="page" id="page-kids">
+  <section><div class="wrap split">
+    <div>
+      <span class="eyebrow">Celebrations · Kids</span>
+      <h2 style="font-size:38px;margin:10px 0 14px">Kids' Birthday Party 🎈</h2>
+      <p style="color:var(--ink-soft);margin-bottom:16px">A worry-free birthday: one bowling lane reserved just for the group, a kid-friendly meal, and a decorated table. We handle the setup so parents can relax.</p>
+      <ul style="list-style:none;display:grid;gap:10px;color:var(--ink-soft);margin-bottom:20px">
+        <li>✅ 1 reserved lane for up to 8 children (1.5 hours)</li>
+        <li>✅ Choice of kids' meal + one drink each</li>
+        <li>✅ Decorated table & rental shoes included</li>
+        <li>✅ Optional birthday cake (pre-order)</li>
+      </ul>
+      <div class="cta-row"><a class="btn ball" onclick="go('contact')">Request this package</a><a class="btn ghost" onclick="go('prices')">See pricing</a></div>
+    </div>
+    <div class="panel"><span class="badge">From €14.90 / child</span><h3 style="font-size:24px;margin:14px 0 8px">What's included</h3><table class="hours"><tr><td>Lane reservation (1.5 h)</td><td>Included</td></tr><tr><td>Kids' meal + drink</td><td>Per child</td></tr><tr><td>Rental shoes</td><td>Included</td></tr><tr><td>Table decoration</td><td>Included</td></tr><tr class="closed"><td>Birthday cake</td><td>On request</td></tr></table></div>
+  </div></section>
+</div>
+
+<!-- PARTIES -->
+<div class="page" id="page-parties">
+  <section><div class="wrap split">
+    <div>
+      <span class="eyebrow">Celebrations · Private</span>
+      <h2 style="font-size:38px;margin:10px 0 14px">Private Celebrations 🎂</h2>
+      <p style="color:var(--ink-soft);margin-bottom:16px">Celebrate your birthday, anniversary or reunion with bowling and our home-style kitchen. Reserve lanes and a table together — choose à la carte or a set menu.</p>
+      <ul style="list-style:none;display:grid;gap:10px;color:var(--ink-soft);margin-bottom:20px">
+        <li>✅ Lanes reserved for your group</li>
+        <li>✅ À la carte or set-menu options</li>
+        <li>✅ Separate room available (up to 28 guests)</li>
+        <li>✅ Biergarten seating in summer</li>
+      </ul>
+      <div class="cta-row"><a class="btn ball" onclick="go('contact')">Plan my celebration</a><a class="btn ghost" onclick="go('prices')">See pricing</a></div>
+    </div>
+    <div class="panel"><span class="badge">Group bookings</span><h3 style="font-size:24px;margin:14px 0 8px">Capacity</h3><table class="hours"><tr><td>Main restaurant</td><td>60 guests</td></tr><tr><td>Separate room</td><td>28 guests</td></tr><tr><td>Biergarten</td><td>Seasonal</td></tr><tr><td>Lanes per group</td><td>Up to 6</td></tr></table></div>
+  </div></section>
+</div>
+
+<!-- CORPORATE -->
+<div class="page" id="page-corporate">
+  <section><div class="wrap split">
+    <div>
+      <span class="eyebrow">Celebrations · Corporate</span>
+      <h2 style="font-size:38px;margin:10px 0 14px">Corporate & Events 🏢</h2>
+      <p style="color:var(--ink-soft);margin-bottom:16px">Company outings, team-building, season finales and Christmas parties. We can reserve the whole venue and tailor catering to your group.</p>
+      <ul style="list-style:none;display:grid;gap:10px;color:var(--ink-soft);margin-bottom:20px">
+        <li>✅ Up to all 6 lanes reserved</li>
+        <li>✅ Tailored catering & drinks packages</li>
+        <li>✅ Tent rental available (50 m², with setup — price on request)</li>
+        <li>✅ Invoicing for companies</li>
+      </ul>
+      <div class="cta-row"><a class="btn ball" onclick="go('contact')">Request a quote</a><a class="btn ghost" onclick="go('prices')">See pricing</a></div>
+    </div>
+    <div class="panel"><span class="badge">Tailored quotes</span><h3 style="font-size:24px;margin:14px 0 8px">Popular add-ons</h3><table class="hours"><tr><td>Whole-venue hire</td><td>On request</td></tr><tr><td>Buffet catering</td><td>Per person</td></tr><tr><td>Tent rental (50 m²)</td><td>On request</td></tr><tr><td>Welcome drinks</td><td>Per person</td></tr></table></div>
+  </div></section>
+</div>
+
+<!-- ============ PRICES (single comparison page, fix #6) ============ -->
+<div class="page" id="page-prices">
+  <section>
+    <div class="wrap">
+      <div class="section-head"><span class="eyebrow">Prices</span><h2>Every price, on one page</h2><p class="lead">No more hopping between pages to compare. Here's bowling, food and celebration pricing in a single overview.</p></div>
+
+      <h3 style="margin-bottom:14px">Bowling</h3>
+      <table class="ptable" style="margin-bottom:34px">
+        <tr><th>Item</th><th>Details</th><th>Price</th></tr>
+        <tr><td>Lane hire (Wed–Fri)</td><td>Per lane, per hour · up to 8 players</td><td>€19.00 / h</td></tr>
+        <tr><td>Lane hire (Sat–Sun)</td><td>Per lane, per hour · up to 8 players</td><td>€24.00 / h</td></tr>
+        <tr><td>Rental shoes</td><td>Per pair</td><td>€2.50</td></tr>
+      </table>
+
+      <h3 style="margin-bottom:14px">Celebrations</h3>
+      <table class="ptable" style="margin-bottom:34px">
+        <tr><th>Package</th><th>Details</th><th>Price</th></tr>
+        <tr><td>Kids' Birthday</td><td>Lane (1.5 h) + meal + drink, per child</td><td>from €14.90</td></tr>
+        <tr><td>Private Celebration</td><td>Lanes + table, per group</td><td>on request</td></tr>
+        <tr><td>Corporate Event</td><td>Up to 6 lanes + catering</td><td>on request</td></tr>
+        <tr><td>Tent rental (50 m²)</td><td>Includes setup</td><td>on request</td></tr>
+      </table>
+
+      <p class="note">Prices are indicative for this prototype. The redesign's goal is to gather scattered pricing into one comparable place — exact figures would be confirmed with the venue.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ============ HOUSE LEAGUE ============ -->
+<div class="page" id="page-league">
+  <section><div class="wrap">
+    <div class="section-head"><span class="eyebrow">House League</span><h2>Join our Hausliga</h2><p class="lead">Friendly competition every week, with individual rankings and a rotating league drink of the month.</p></div>
+    <div class="grid3">
+      <div class="card c-wood"><div class="top">🥇</div><div class="body"><h3>First League</h3><p>15 teams competing across the season for top spot.</p></div></div>
+      <div class="card c-pin"><div class="top">🥈</div><div class="body"><h3>Second League</h3><p>12 teams — a great place to start your league journey.</p></div></div>
+      <div class="card c-ball"><div class="top">🏆</div><div class="body"><h3>Individual rankings</h3><p>Separate standings for women and men, plus special prizes for league bowlers.</p></div></div>
+    </div>
+    <div style="margin-top:26px"><a class="btn ball" onclick="go('contact')">Ask about joining</a></div>
+  </div></section>
+</div>
+
+<!-- ============ ABOUT / TEAM ============ -->
+<div class="page" id="page-about">
+  <section><div class="wrap">
+    <div class="section-head" style="max-width:680px"><span class="eyebrow">About us</span><h2>Tradition, with a modern touch</h2><p class="lead">Since 1 January 2017, manager and chef Martin Pippirs has run Märker Bowling — a restaurant and bowling venue now in its second generation. Classic dishes from grandma's kitchen, refreshed with seasonal, regional produce.</p></div>
+    <div class="team-grid">
+      <div class="member"><div class="ava" style="background:var(--wood)">MP</div><h3 style="font-size:20px">Martin Pippirs</h3><p style="color:var(--ink-soft);font-size:14px">Manager & Head Chef</p></div>
+      <div class="member"><div class="ava" style="background:var(--pin-l)">KT</div><h3 style="font-size:20px">Kitchen Team</h3><p style="color:var(--ink-soft);font-size:14px">Fresh, home-style cooking</p></div>
+      <div class="member"><div class="ava" style="background:var(--ball);color:#fff">SV</div><h3 style="font-size:20px">Service Team</h3><p style="color:var(--ink-soft);font-size:14px">Warm, attentive hospitality</p></div>
+    </div>
+  </div></section>
+</div>
+
+<!-- ============ GALLERY ============ -->
+<div class="page" id="page-gallery">
+  <section><div class="wrap">
+    <div class="section-head"><span class="eyebrow">Gallery</span><h2>A look inside</h2></div>
+    <div class="gal">
+      <div>Lanes</div><div>Restaurant</div><div>Biergarten</div><div>Burgers</div><div>Kids' party</div><div>League night</div>
+    </div>
+    <p class="note" style="margin-top:18px">Image placeholders shown — real photos of the venue would go here in the final design.</p>
+  </div></section>
+</div>
+
+<!-- ============ FAQ (fix #10) ============ -->
+<div class="page" id="page-faq">
+  <section><div class="wrap">
+    <div class="section-head"><span class="eyebrow">Help & FAQ</span><h2>Answers to common questions</h2><p class="lead">Everything about booking, payment, capacity and cancellations — gathered in one place so you don't have to call to find out.</p></div>
+    <div class="faq" id="faq">
+      <div class="q"><button onclick="toggleQ(this)">How do I reserve a lane?<span class="chev">▾</span></button><div class="ans"><p>Use the online booking tool on the <a onclick="go('bowling')" style="color:var(--ball);cursor:pointer">Bowling page</a> — pick a date, time and number of lanes for an instant confirmation. You can also call us during opening hours.</p></div></div>
+      <div class="q"><button onclick="toggleQ(this)">How many players fit on one lane?<span class="chev">▾</span></button><div class="ans"><p>Up to 8 players can bowl on a single lane. For larger groups, simply reserve more lanes.</p></div></div>
+      <div class="q"><button onclick="toggleQ(this)">What payment methods do you accept?<span class="chev">▾</span></button><div class="ans"><p>Cash, EC card (from €20) and credit/debit card (from €30). The same information appears in our footer site-wide.</p></div></div>
+      <div class="q"><button onclick="toggleQ(this)">Can I cancel or change a reservation?<span class="chev">▾</span></button><div class="ans"><p>Yes — reservations can be changed or cancelled free of charge up to 24 hours before your slot. Just reply to your confirmation or give us a call.</p></div></div>
+      <div class="q"><button onclick="toggleQ(this)">Do you cater for kids' birthdays?<span class="chev">▾</span></button><div class="ans"><p>Absolutely. See our <a onclick="go('kids')" style="color:var(--ball);cursor:pointer">Kids' Birthday package</a> — a reserved lane, meals and a decorated table, all arranged for you.</p></div></div>
+      <div class="q"><button onclick="toggleQ(this)">What are your opening hours?<span class="chev">▾</span></button><div class="ans"><p>Closed Monday & Tuesday · Wed–Sat 14:00–22:00 · Sunday 11:00–20:00.</p></div></div>
+    </div>
+  </div></section>
+</div>
+
+<!-- ============ CONTACT (fix #5,9,3,13) ============ -->
+<div class="page" id="page-contact">
+  <section><div class="wrap">
+    <div class="section-head"><span class="eyebrow">Contact</span><h2>Get in touch</h2><p class="lead">Send us a message, or reach us directly by phone or email. Fields marked <span class="req">*</span> are required.</p></div>
+    <div class="split" style="align-items:start">
+      <div class="panel">
+        <div class="field" id="f-name"><label>Name <span class="req">*</span></label><input id="c-name" placeholder="Your full name"><div class="msg">Please enter your name.</div></div>
+        <div class="field" id="f-email"><label>Email <span class="req">*</span></label><input id="c-email" placeholder="you@example.com"><div class="msg">Please enter a valid email address.</div></div>
+        <div class="field" id="f-phone"><label>Phone (optional)</label><input id="c-phone" placeholder="+49 …"><div class="msg">Please enter a valid phone number.</div></div>
+        <div class="field" id="f-subject"><label>Subject</label>
+          <select id="c-subject"><option>General enquiry</option><option>Lane reservation</option><option>Kids' birthday</option><option>Private celebration</option><option>Corporate event</option></select>
+        </div>
+        <div class="field" id="f-message"><label>Message <span class="req">*</span></label><textarea id="c-message" rows="4" placeholder="How can we help?"></textarea><div class="msg">Please enter a short message.</div></div>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink-soft);margin-bottom:18px;cursor:pointer">
+          <input type="checkbox" id="c-consent" style="margin-top:3px" onchange="checkConsent()">
+          <span>I agree that my data may be used to respond to my enquiry. <span class="req">*</span></span>
+        </label>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn ball" id="c-send" onclick="submitContact()" disabled style="opacity:.5">Send message</button>
+          <button class="btn ghost" onclick="resetContact()">Cancel / Reset</button>
+        </div>
+        <div class="confirm" id="c-result"></div>
+      </div>
+      <div>
+        <div class="map"><div class="pinmark">📍</div><div class="lbl">Zum Bahnhof Pirschheide 1A, 14471 Potsdam</div></div>
+        <div class="panel" style="margin-top:20px">
+          <h3 style="font-size:20px;margin-bottom:12px">Reach us directly</h3>
+          <p style="font-size:15px;margin-bottom:8px">📞 <a href="tel:+493319510693" style="color:var(--ball);font-weight:700;text-decoration:none">+49 331 9510693</a> <small style="color:var(--ink-soft)">(tap to call)</small></p>
+          <p style="font-size:15px;margin-bottom:8px">✉️ <a href="mailto:mbowling@web.de" style="color:var(--ball);font-weight:700;text-decoration:none">mbowling@web.de</a></p>
+          <p style="font-size:15px;color:var(--ink-soft)">🕑 Wed–Sat 14:00–22:00 · Sun 11:00–20:00</p>
+        </div>
+      </div>
+    </div>
+  </div></section>
+</div>
+
+</main>
+
+<!-- FOOTER (consistent info, fix #4,12,13) -->
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <b>Märker Bowling · Pirschheide</b>
+        <p style="margin:12px 0;font-size:14px;max-width:280px">A family-run bowling centre and home-style German restaurant in Potsdam since 2017.</p>
+        <div class="pay-badge"><span>Cash</span><span>EC from €20</span><span>Card from €30</span></div>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a onclick="go('bowling')">Bowling</a><a onclick="go('restaurant')">Restaurant</a><a onclick="go('celebrations')">Celebrations</a><a onclick="go('prices')">Prices</a><a onclick="go('league')">House League</a>
+      </div>
+      <div>
+        <h4>Visit</h4>
+        <a href="tel:+493319510693">📞 +49 331 9510693</a>
+        <a href="mailto:mbowling@web.de">✉️ mbowling@web.de</a>
+        <a>📍 Zum Bahnhof Pirschheide 1A,<br>14471 Potsdam, Germany</a>
+      </div>
+      <div>
+        <h4>Hours</h4>
+        <a>Mon–Tue: Closed</a><a>Wed–Sat: 14:00–22:00</a><a>Sun: 11:00–20:00</a>
+        <h4 style="margin-top:16px">Legal</h4>
+        <a onclick="go('faq')">Help / FAQ</a><a href="#" onclick="return false">Imprint</a><a href="#" onclick="return false">Privacy</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Märker Bowling Pirschheide. Redesign prototype.</span>
+      <span>Made to fix 13 usability findings · Nielsen heuristics</span>
+    </div>
+  </div>
+</footer>
+
+<div class="totop" id="totop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-ov" id="search-ov" onclick="if(event.target===this)closeSearch()">
+  <div class="search-box">
+    <input id="search-input" placeholder="Search prices, menu, booking, hours…" oninput="runSearch(this.value)">
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- shared data ---------- */
+const HOURS=[
+  ['Monday','Closed',true],['Tuesday','Closed',true],
+  ['Wednesday','14:00 – 22:00',false],['Thursday','14:00 – 22:00',false],
+  ['Friday','14:00 – 22:00',false],['Saturday','14:00 – 22:00',false],
+  ['Sunday','11:00 – 20:00',false]
+];
+const PAGES={
+  home:'Home',bowling:'Bowling',restaurant:'Restaurant',celebrations:'Celebrations',
+  kids:'Kids\' Birthdays',parties:'Private Celebrations',corporate:'Corporate & Events',
+  prices:'Prices',league:'House League',about:'About',gallery:'Gallery',faq:'Help / FAQ',contact:'Contact'
+};
+const PARENT={kids:'celebrations',parties:'celebrations',corporate:'celebrations'};
+const SEARCH_INDEX=[
+  ['bowling','Reserve a lane online','bowling'],
+  ['prices','Compare all prices on one page','prices'],
+  ['menu','Restaurant menu & dishes','restaurant'],
+  ['kids birthday','Kids\' birthday package','kids'],
+  ['corporate event company party','Corporate & events','corporate'],
+  ['opening hours','Opening hours','home'],
+  ['contact phone email','Contact us','contact'],
+  ['faq help cancel cancellation payment','Help & FAQ','faq'],
+  ['league hausliga','House League','league']
+];
+
+/* ---------- render reusable hours ---------- */
+function renderHours(el){
+  const todayIdx=(new Date().getDay()+6)%7; // Mon=0
+  el.innerHTML=HOURS.map((h,i)=>`<tr class="${h[2]?'closed':''} ${i===todayIdx?'today':''}"><td>${h[0]}</td><td>${h[1]}</td></tr>`).join('');
+}
+function todayLabel(){
+  const i=(new Date().getDay()+6)%7;return HOURS[i][2]?'Closed today':HOURS[i][1];
+}
+
+/* ---------- router (fix #1 active + breadcrumb) ---------- */
+function go(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('show'));
+  const el=document.getElementById('page-'+p)||document.getElementById('page-home');
+  el.classList.add('show');
+  document.querySelectorAll('.nav a[data-p]').forEach(a=>{
+    a.classList.toggle('active', a.dataset.p===p || a.dataset.p===PARENT[p]);
+  });
+  // breadcrumb
+  let html='<a onclick="go(\'home\')">Home</a>';
+  if(p!=='home'){
+    if(PARENT[p]) html+=`<span class="sep">/</span><a onclick="go('${PARENT[p]}')">${PAGES[PARENT[p]]}</a>`;
+    html+=`<span class="sep">/</span><b>${PAGES[p]}</b>`;
+  }else{html='<a onclick="go(\'home\')">Home</a><span class="sep">/</span><b>Home</b>';}
+  document.querySelector('#crumbs .wrap').innerHTML=html;
+  document.getElementById('nav').classList.remove('open');
+  window.scrollTo({top:0,behavior:'instant'in window?'instant':'auto'});
+}
+
+/* ---------- booking (fix #7) ---------- */
+let players=4,lanes=1,slot=null;
+const RATE_WEEKDAY=19,RATE_WEEKEND=24;
+function buildSlots(){
+  const times=['14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'];
+  document.getElementById('b-slots').innerHTML=times.map((t,i)=>
+    `<div class="slot ${i<2?'':''}" onclick="pickSlot(this,'${t}')">${t}</div>`).join('');
+}
+function pickSlot(el,t){document.querySelectorAll('#b-slots .slot').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');slot=t;recalc();}
+function stepPlayers(d){players=Math.max(1,Math.min(8*lanes,players+d));document.getElementById('b-players').value=players;recalc();}
+function stepLanes(d){lanes=Math.max(1,Math.min(6,lanes+d));document.getElementById('b-lanes').value=lanes;if(players>8*lanes)players=8*lanes;document.getElementById('b-players').value=players;recalc();}
+function isWeekend(dStr){if(!dStr)return false;const d=new Date(dStr).getDay();return d===0||d===6;}
+function recalc(){
+  const dv=document.getElementById('b-date').value;
+  const dur=+document.getElementById('b-dur').value;
+  const rate=isWeekend(dv)?RATE_WEEKEND:RATE_WEEKDAY;
+  const total=rate*lanes*dur;
+  document.getElementById('s-date').textContent=dv?new Date(dv).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'—';
+  document.getElementById('s-time').textContent=slot||'—';
+  document.getElementById('s-lh').textContent=lanes+' × '+dur+'h';
+  document.getElementById('s-players').textContent=players;
+  document.getElementById('s-total').textContent='€'+total.toFixed(2);
+}
+function submitBooking(){
+  const dv=document.getElementById('b-date').value, nm=document.getElementById('b-name').value.trim();
+  const box=document.getElementById('b-confirm');
+  if(!dv||!slot||!nm){box.style.background='#fdeceb';box.classList.add('show');box.innerHTML='<b>Almost there.</b> Please choose a date, a time slot and enter your name to confirm.';return;}
+  box.style.background='#d7f0e8';box.classList.add('show');
+  box.innerHTML=`<b>Reservation requested! 🎳</b><br>${lanes} lane(s) on ${new Date(dv).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} at ${slot} for ${players} players. We'll email ${nm} a confirmation shortly.`;
+}
+document.getElementById('b-date').addEventListener('change',recalc);
+
+/* ---------- menu tabs (fix #2) ---------- */
+function menuTab(i,btn){
+  document.querySelectorAll('#menu-tabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  document.querySelectorAll('.menu-cat').forEach((c,ci)=>c.classList.toggle('on',ci===i));
+}
+
+/* ---------- FAQ (fix #10) ---------- */
+function toggleQ(b){b.parentElement.classList.toggle('open');}
+
+/* ---------- contact form (fix #5,9,3) ---------- */
+function checkConsent(){
+  const ok=document.getElementById('c-consent').checked;
+  const btn=document.getElementById('c-send');
+  btn.disabled=!ok;btn.style.opacity=ok?1:.5;
+}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
+function validPhone(v){return v===''||/^[+]?[\d\s()/-]{6,}$/.test(v);}
+function setInvalid(id,bad){document.getElementById(id).classList.toggle('invalid',bad);}
+function submitContact(){
+  const name=document.getElementById('c-name').value.trim();
+  const email=document.getElementById('c-email').value.trim();
+  const phone=document.getElementById('c-phone').value.trim();
+  const msg=document.getElementById('c-message').value.trim();
+  let bad=false;
+  setInvalid('f-name',!name);bad=bad||!name;
+  const eBad=!validEmail(email);setInvalid('f-email',eBad);bad=bad||eBad;
+  const pBad=!validPhone(phone);setInvalid('f-phone',pBad);bad=bad||pBad;
+  setInvalid('f-message',!msg);bad=bad||!msg;
+  const box=document.getElementById('c-result');box.classList.add('show');
+  if(bad){
+    // specific, recoverable error (fix #9)
+    box.style.background='#fdeceb';
+    box.innerHTML='<b>Your message couldn\'t be sent.</b><br>Please correct the highlighted fields above. Still stuck? Call us at <a href="tel:+493319510693" style="color:var(--ball);font-weight:700">+49 331 9510693</a> or email <a href="mailto:mbowling@web.de" style="color:var(--ball);font-weight:700">mbowling@web.de</a>.';
+    return;
+  }
+  box.style.background='#d7f0e8';
+  box.innerHTML='<b>Thank you, '+name+'! ✅</b><br>Your message has been sent. We\'ll reply to '+email+' as soon as we can.';
+}
+function resetContact(){
+  ['c-name','c-email','c-phone','c-message'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('c-subject').selectedIndex=0;
+  document.getElementById('c-consent').checked=false;checkConsent();
+  ['f-name','f-email','f-phone','f-message'].forEach(id=>document.getElementById(id).classList.remove('invalid'));
+  document.getElementById('c-result').classList.remove('show');
+}
+['c-email','c-phone'].forEach(id=>document.getElementById(id).addEventListener('blur',()=>{
+  if(id==='c-email')setInvalid('f-email',document.getElementById('c-email').value&&!validEmail(document.getElementById('c-email').value));
+  if(id==='c-phone')setInvalid('f-phone',!validPhone(document.getElementById('c-phone').value));
+}));
+
+/* ---------- search (fix #6) ---------- */
+function openSearch(){document.getElementById('search-ov').classList.add('open');document.getElementById('search-input').focus();runSearch('');}
+function closeSearch(){document.getElementById('search-ov').classList.remove('open');}
+function runSearch(q){
+  q=q.toLowerCase().trim();
+  const res=SEARCH_INDEX.filter(r=>q===''||r[0].includes(q)||r[1].toLowerCase().includes(q));
+  const box=document.getElementById('search-results');
+  box.innerHTML=res.length?res.map(r=>`<a onclick="closeSearch();go('${r[2]}')"><b>${r[1]}</b><br><small>${PAGES[r[2]]}</small></a>`).join(''):'<div class="none">No results. Try “booking”, “menu” or “prices”.</div>';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch();});
+
+/* ---------- back to top (fix #3) ---------- */
+window.addEventListener('scroll',()=>{document.getElementById('totop').classList.toggle('show',window.scrollY>500);});
+
+/* ---------- init ---------- */
+renderHours(document.getElementById('hours-home'));
+document.getElementById('home-today').textContent=todayLabel();
+buildSlots();
+const t=new Date();t.setDate(t.getDate()+1);document.getElementById('b-date').value=t.toISOString().slice(0,10);
+recalc();
+go('home');
+</script>
+</body>
+</html>
